@@ -203,6 +203,7 @@
     'Mistake: latch': 'טעות: latch',
     'Code → Gates': 'מקוד לשערים',
     'Gates → Code': 'משערים לקוד',
+    '⇄ Switch direction': '⇄ החלף כיוון',
     'Write SystemVerilog, see the gates.': 'כתוב SystemVerilog, ראה את השערים.',
     'Draw gates, get the SystemVerilog.': 'צייר שערים, קבל את ה-SystemVerilog.',
     'Draw gates, get Verilog': 'צייר שערים, קבל Verilog',

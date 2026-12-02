@@ -33,12 +33,12 @@
     </header>
 
     <nav class="modebar gut">
-      <div class="seg mode" role="group" aria-label="Direction">
-        <button id="mCode" aria-pressed="true">Code → Gates</button
-        ><button id="mDraw" aria-pressed="false">Gates → Code</button>
+      <div class="modename">
+        <span id="nameCode">Code → Gates</span><span id="nameDraw">Gates → Code</span>
       </div>
       <span class="modehint" id="hintCode">Write SystemVerilog, see the gates.</span
       ><span class="modehint" id="hintDraw">Draw gates, get the SystemVerilog.</span>
+      <button class="go swap" id="mSwap">⇄ Switch direction</button>
     </nav>
 
     <div class="tools gut">

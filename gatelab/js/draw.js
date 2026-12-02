@@ -785,17 +785,19 @@
     if (navigator.clipboard) navigator.clipboard.writeText(last).then(done, () => {});
   };
   /* ---------- switch between "Code → Gates" and "Gates → Code" ---------- */
+  let mode = 'code';
   function setMode(m) {
+    mode = m;
     document.body.classList.toggle('mode-draw', m === 'draw');
     document.body.classList.toggle('mode-code', m !== 'draw');
-    $('mCode').setAttribute('aria-pressed', m !== 'draw');
-    $('mDraw').setAttribute('aria-pressed', m === 'draw');
     try {
       localStorage.setItem('gatelab.mode', m);
     } catch (e) {}
   }
-  $('mCode').onclick = () => setMode('code');
-  $('mDraw').onclick = () => setMode('draw');
+  $('mSwap').onclick = () => {
+    setMode(mode === 'draw' ? 'code' : 'draw');
+    window.scrollTo({ top: 0 });
+  };
   let mode0 = 'code';
   try {
     mode0 = localStorage.getItem('gatelab.mode') || 'code';

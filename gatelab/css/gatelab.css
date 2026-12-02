@@ -909,16 +909,18 @@ details pre {
   border-bottom: 1px solid var(--line);
   background: var(--panel);
 }
-.seg.mode button {
-  font-weight: 700;
-  font-size: 15px;
-  min-height: 40px;
-  padding: 0 16px;
+.modename {
+  font:
+    800 20px/1.2 'Red Hat Display',
+    sans-serif;
+  letter-spacing: -0.01em;
 }
-.seg.mode button[aria-pressed='true'] {
-  background: var(--hot);
-  border-color: var(--hot);
-  color: #fff;
+.swap {
+  margin-left: auto;
+}
+[dir='rtl'] .swap {
+  margin-left: 0;
+  margin-right: auto;
 }
 .modehint {
   font-size: 14px;
@@ -926,13 +928,16 @@ details pre {
 }
 body.mode-code #drawWrap,
 body.mode-code #hintDraw,
+body.mode-code #nameDraw,
+body.mode-draw #nameCode,
 body.mode-draw #hintCode,
 body.mode-draw .tools,
 body.mode-draw .bench,
 body.mode-draw #histWrap,
 body.mode-draw .probes,
 body.mode-draw #ttWrap,
-body.mode-draw .about {
+body.mode-draw .about,
+body.mode-draw header .engine {
   display: none !important;
 }
 .drawsec {
