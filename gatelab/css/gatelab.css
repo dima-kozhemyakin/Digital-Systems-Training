@@ -205,7 +205,7 @@ select {
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: 16px;
   padding-block: 16px;
-  height: clamp(480px, calc(100svh - 200px), 860px);
+  height: clamp(480px, calc(var(--vh, 100svh) - 200px), 860px);
 }
 .pane {
   border: 1px solid var(--line);
@@ -896,4 +896,335 @@ details pre {
   .bar i {
     transition: none;
   }
+}
+
+/* ---------- Draw gates, get Verilog ---------- */
+.modebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.modename {
+  font:
+    800 20px/1.2 'Red Hat Display',
+    sans-serif;
+  letter-spacing: -0.01em;
+}
+.swap {
+  margin-left: auto;
+}
+[dir='rtl'] .swap {
+  margin-left: 0;
+  margin-right: auto;
+}
+.modehint {
+  font-size: 14px;
+  color: var(--soft);
+}
+body.mode-code #drawWrap,
+body.mode-code #hintDraw,
+body.mode-code #nameDraw,
+body.mode-draw #nameCode,
+body.mode-draw #hintCode,
+body.mode-draw .tools,
+body.mode-draw .bench,
+body.mode-draw #histWrap,
+body.mode-draw .probes,
+body.mode-draw #ttWrap,
+body.mode-draw .about,
+body.mode-draw header .engine {
+  display: none !important;
+}
+.drawsec {
+  padding-top: 16px;
+  padding-bottom: 28px;
+}
+.drawsec .card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.drawsec .hh {
+  display: flex;
+  align-items: baseline;
+  gap: 4px 14px;
+  flex-wrap: wrap;
+}
+.drawsec .hh h2,
+.drawsec .hh .sub {
+  margin: 0;
+}
+.pal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.pal .btn {
+  font-family: 'Red Hat Mono', monospace;
+}
+.pal .btn:hover,
+.dfoot .btn:hover,
+.dact .btn:hover {
+  border-color: var(--hot);
+}
+.palsep {
+  width: 1px;
+  height: 26px;
+  background: var(--line);
+  margin: 0 6px;
+}
+.dbench {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  gap: 16px;
+  height: clamp(440px, calc(var(--vh, 100svh) * 0.7), 640px);
+}
+.dsel {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px 8px;
+}
+.dsel label,
+.dmod label,
+.dfoot label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--soft);
+}
+.dsel input,
+.dmod input {
+  font:
+    500 14px 'Red Hat Mono',
+    monospace;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-height: 32px;
+  padding: 0 8px;
+  width: 11em;
+}
+.dsel .btn {
+  min-height: 32px;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.dstage {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+  touch-action: none;
+  cursor: grab;
+}
+.dstage.panning {
+  cursor: grabbing;
+}
+#dSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#dSvg text {
+  font:
+    600 13px 'Red Hat Mono',
+    monospace;
+  fill: var(--ink);
+  pointer-events: none;
+}
+#dSvg .pl {
+  font-size: 11px;
+  fill: var(--soft);
+}
+#dSvg .part {
+  cursor: move;
+}
+#dSvg .body {
+  fill: var(--gate);
+  stroke: var(--wire);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+#dSvg .body.nofill {
+  fill: none;
+}
+#dSvg .body.on {
+  stroke: var(--hot);
+  fill: var(--hotsoft);
+}
+#dSvg .stub,
+#dSvg .wire .line,
+#dSvg .tmpwire {
+  fill: none;
+  stroke: var(--wire);
+  stroke-width: 2;
+}
+#dSvg .tmpwire {
+  stroke: var(--hot);
+  stroke-dasharray: 5 4;
+  pointer-events: none;
+}
+#dSvg .wire {
+  cursor: pointer;
+}
+#dSvg .wire .hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+}
+#dSvg .wire .line.on {
+  stroke: var(--hot);
+}
+#dSvg .wire .line.sel {
+  stroke-width: 4;
+  stroke-dasharray: 7 4;
+}
+#dSvg .wire:hover .line {
+  stroke-width: 3;
+}
+#dSvg .halo {
+  fill: none;
+  stroke: transparent;
+}
+#dSvg .part.sel .halo {
+  stroke: var(--hot);
+  stroke-dasharray: 5 4;
+  stroke-width: 1.5;
+}
+#dSvg .tog {
+  cursor: pointer;
+}
+#dSvg .tog rect {
+  fill: var(--panel);
+  stroke: var(--line);
+}
+#dSvg .tog.on rect {
+  fill: var(--hot);
+  stroke: var(--hot);
+}
+#dSvg .tog.on text {
+  fill: #fff;
+}
+#dSvg .pin {
+  cursor: crosshair;
+}
+#dSvg .phit {
+  fill: transparent;
+}
+#dSvg .pdot {
+  fill: var(--bg);
+  stroke: var(--wire);
+  stroke-width: 1.5;
+  transition: r 0.1s;
+}
+#dSvg .pdot.on {
+  fill: var(--hot);
+  stroke: var(--hot);
+}
+#dSvg .pin:hover .pdot,
+#dSvg .pdot.pend {
+  r: 6px;
+  stroke: var(--hot);
+  stroke-width: 2.5;
+}
+.dfoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.dfoot.dtop {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.dfoot #dClear {
+  margin-left: auto;
+}
+.dmod {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.dcode {
+  flex: 1;
+  margin: 0;
+  overflow: auto;
+  padding: 12px 14px;
+  background: var(--code);
+  color: var(--codeink);
+  font:
+    400 13.5px/1.6 'Red Hat Mono',
+    monospace;
+  white-space: pre;
+  direction: ltr;
+  text-align: left;
+}
+.dact {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+.dact .go {
+  margin-left: auto;
+}
+#dWarn.warn {
+  color: var(--warn);
+  font-weight: 600;
+}
+.dhint {
+  margin: 0;
+}
+@media (max-width: 900px) {
+  .palsep {
+    display: none;
+  }
+  .dbench {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .dbench .pane:first-child .dstage {
+    height: 440px;
+    flex: none;
+  }
+  .dcode {
+    max-height: 360px;
+    min-height: 200px;
+  }
+}
+[dir='rtl'] .dbench {
+  direction: ltr;
+}
+[dir='rtl'] .dact .go {
+  margin-left: auto;
+  margin-right: 0;
+}
+
+/* inside the main site: no scroll bar of its own, the main page scrolls instead */
+html.embedded,
+html.embedded body {
+  overflow: hidden;
 }
