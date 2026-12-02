@@ -1,0 +1,17 @@
+/* Right-to-left fixes used when the page is shown in Hebrew */
+[dir='rtl'] svg,
+[dir='rtl'] canvas,
+[dir='rtl'] img,
+[dir='rtl'] pre,
+[dir='rtl'] code,
+[dir='rtl'] input,
+[dir='rtl'] #gatelabFrame {
+  direction: ltr;
+}
+[dir='rtl'] button,
+[dir='rtl'] .pill,
+[dir='rtl'] td,
+[dir='rtl'] label,
+[dir='rtl'] option {
+  unicode-bidi: plaintext;
+}

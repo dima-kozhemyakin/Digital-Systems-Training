@@ -1,0 +1,899 @@
+/* VOICE everyday learning tool for a university digital systems course
+   IDEA an engineering lab bench: source on the left, the drawn circuit on graph paper on the right, probes below
+   PICTURE the live gate schematic, wires turning magenta when they carry a 1
+   COLOUR oxford blue band, white bench, graph-paper grid, magenta for logic 1 and the main action
+   TYPE Red Hat Display + Red Hat Text, Red Hat Mono for code
+   LAYOUT laptop: band, toolbar, editor 5fr | schematic 7fr at screen height, probes row below; phone: editor, schematic, probes stacked */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #0a1226);
+  --ink: light-dark(#0b1f4b, #e6ecfa);
+  --soft: light-dark(#4a5a7d, #9fb0d4);
+  --band: light-dark(#0b1f4b, #070f26);
+  --bandink: #ffffff;
+  --line: light-dark(#d5dcec, #24345c);
+  --panel: light-dark(#f4f6fb, #101b38);
+  --paper: light-dark(#fbfcff, #0c1630);
+  --grid: light-dark(#e8edf7, #16223f);
+  --hot: #e0115f;
+  --hotsoft: light-dark(#fde7ef, #3a0d24);
+  --ok: light-dark(#0f7b4f, #5fd4a0);
+  --warn: light-dark(#9a5b00, #f2b84b);
+  --wire: light-dark(#0b1f4b, #b9c6e6);
+  --gate: light-dark(#ffffff, #13204a);
+  --code: #0d1730;
+  --codeink: #e6ecfa;
+  --gut: #5d6d93;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html,
+body {
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+.canvas.stale {
+  opacity: 0.5;
+  filter: grayscale(0.7);
+}
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    16px/1.55 'Red Hat Text',
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+.gut {
+  padding-left: max(4vw, 16px, env(safe-area-inset-left, 0px));
+  padding-right: max(4vw, 16px, env(safe-area-inset-right, 0px));
+}
+header {
+  background: var(--band);
+  color: var(--bandink);
+  margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 22px);
+  padding-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px 28px;
+}
+h1 {
+  font:
+    800 clamp(30px, 4vw, 44px) / 1.05 'Red Hat Display',
+    sans-serif;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+header p {
+  margin: 6px 0 0;
+  color: #c9d4f2;
+  max-width: 60ch;
+}
+.engine {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  font-size: 14px;
+  color: #c9d4f2;
+}
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--bg);
+}
+.seg button {
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font:
+    500 14px 'Red Hat Text',
+    sans-serif;
+  padding: 0 14px;
+  min-height: 38px;
+  cursor: pointer;
+}
+.seg button + button {
+  border-left: 1px solid var(--line);
+}
+.seg button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--bg);
+}
+.seg button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+header .seg {
+  border-color: #2c4483;
+  background: transparent;
+}
+header .seg button {
+  color: #fff;
+}
+header .seg button + button {
+  border-color: #2c4483;
+}
+header .seg button[aria-pressed='true'] {
+  background: #fff;
+  color: #0b1f4b;
+}
+.bar {
+  height: 4px;
+  width: 220px;
+  background: #24396f;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.bar i {
+  display: block;
+  height: 100%;
+  width: 0;
+  background: var(--hot);
+  transition: width 0.2s;
+}
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  align-items: center;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--line);
+}
+.tools label {
+  font-size: 14px;
+  color: var(--soft);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+select {
+  font:
+    500 15px 'Red Hat Text',
+    sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  min-height: 38px;
+  padding: 0 10px;
+}
+.go {
+  margin-left: auto;
+  background: var(--hot);
+  color: #fff;
+  border: 0;
+  border-radius: 8px;
+  font:
+    700 15px 'Red Hat Text',
+    sans-serif;
+  min-height: 40px;
+  padding: 0 18px;
+  cursor: pointer;
+}
+.go:hover {
+  filter: brightness(1.08);
+}
+.go:active {
+  transform: translateY(1px);
+}
+.go kbd {
+  font:
+    500 12px 'Red Hat Mono',
+    monospace;
+  opacity: 0.8;
+  margin-left: 6px;
+}
+.bench {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 16px;
+  padding-block: 16px;
+  height: clamp(480px, calc(100svh - 200px), 860px);
+}
+.pane {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.panehead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  font-size: 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.panehead b {
+  font-weight: 700;
+}
+.ed {
+  position: relative;
+  flex: 1;
+  background: var(--code);
+  display: flex;
+  overflow: hidden;
+}
+.lines {
+  flex: none;
+  width: 44px;
+  padding: 12px 8px 12px 0;
+  text-align: right;
+  color: var(--gut);
+  font:
+    14px/22px 'Red Hat Mono',
+    monospace;
+  overflow: hidden;
+  user-select: none;
+}
+.lines div {
+  height: 22px;
+}
+.lines .err {
+  color: #fff;
+  background: var(--hot);
+  border-radius: 0 4px 4px 0;
+}
+.edwrap {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+}
+.edwrap pre,
+.edwrap textarea {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 12px 14px;
+  font:
+    14px/22px 'Red Hat Mono',
+    monospace;
+  white-space: pre;
+  tab-size: 2;
+  border: 0;
+  overflow: auto;
+}
+.edwrap pre {
+  color: var(--codeink);
+  pointer-events: none;
+}
+.edwrap textarea {
+  background: transparent;
+  color: transparent;
+  caret-color: #fff;
+  resize: none;
+  outline: none;
+}
+.edwrap textarea::selection {
+  background: #3b5aa8;
+  color: transparent;
+}
+.edwrap pre .el {
+  background: rgba(224, 17, 95, 0.28);
+  display: inline-block;
+  min-width: 100%;
+}
+.k {
+  color: #ff7bb0;
+}
+.t {
+  color: #7fd1ff;
+}
+.n {
+  color: #ffd27f;
+}
+.c {
+  color: #7d8db3;
+  font-style: italic;
+}
+.s {
+  color: #a6e3a1;
+}
+.f {
+  color: #c5a3ff;
+}
+.stage {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 20px 20px;
+  cursor: pointer;
+  touch-action: pan-x pan-y pinch-zoom;
+  outline: 2px solid transparent;
+  outline-offset: -2px;
+  transition: outline-color 0.15s;
+}
+.stage.active {
+  cursor: grab;
+  touch-action: none;
+  outline-color: var(--hot);
+}
+.stage.drag {
+  cursor: grabbing;
+}
+.zhint.on {
+  color: var(--ink);
+  border-color: var(--hot);
+}
+.canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+}
+.canvas svg {
+  display: block;
+  overflow: visible;
+}
+.canvas svg line,
+.canvas svg path,
+.canvas svg rect,
+.canvas svg circle {
+  stroke: var(--wire);
+  stroke-width: 1.4;
+}
+.canvas svg path,
+.canvas svg rect {
+  fill: var(--gate);
+}
+.canvas svg circle {
+  fill: var(--gate);
+}
+.canvas svg circle[class^='net_'] {
+  fill: var(--wire) !important;
+}
+.canvas svg text {
+  fill: var(--ink);
+  stroke: none;
+  font:
+    600 11px 'Red Hat Mono',
+    monospace;
+}
+.canvas svg .on {
+  stroke: var(--hot) !important;
+  stroke-width: 2.6;
+}
+.canvas svg circle.on {
+  fill: var(--hot) !important;
+}
+.zoom {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 6px;
+}
+.zhint {
+  align-self: center;
+  font-size: 12px;
+  color: var(--soft);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 4px 8px;
+  margin-right: 4px;
+}
+@media (max-width: 600px) {
+  .zhint {
+    display: none;
+  }
+}
+.zoom button {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    600 18px 'Red Hat Text',
+    sans-serif;
+  cursor: pointer;
+}
+.empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  color: var(--soft);
+  pointer-events: none;
+}
+.empty b {
+  display: block;
+  font-size: 17px;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.empty[hidden] {
+  display: none;
+}
+textarea::placeholder {
+  color: #7f8db0;
+}
+.staleNote {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  right: 12px;
+  max-width: max-content;
+  background: var(--hotsoft);
+  color: var(--ink);
+  border: 1px solid var(--hot);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  pointer-events: none;
+}
+.staleNote[hidden] {
+  display: none;
+}
+.hist {
+  padding-bottom: 16px;
+}
+.hist .card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hist .hh {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.hist h2 {
+  margin: 0;
+}
+.hist .hh .sub {
+  margin: 0;
+  flex: 1;
+  min-width: 200px;
+}
+.hlist {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.hitem {
+  flex: none;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font:
+    13px/1.35 'Red Hat Text',
+    sans-serif;
+  cursor: pointer;
+  max-width: 240px;
+}
+.hitem:hover {
+  border-color: var(--hot);
+}
+.hitem.cur {
+  border-color: var(--hot);
+  box-shadow: 0 0 0 1px var(--hot) inset;
+}
+.hitem b {
+  display: block;
+  font-size: 13px;
+}
+.hitem .d {
+  color: var(--soft);
+  font-size: 12px;
+}
+.hitem .d i {
+  font-style: normal;
+  color: var(--ok);
+}
+.hitem .d s {
+  text-decoration: none;
+  color: var(--hot);
+}
+.overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  color: var(--soft);
+  pointer-events: none;
+}
+.overlay b {
+  display: block;
+  color: var(--ink);
+  font:
+    700 20px 'Red Hat Display',
+    sans-serif;
+  margin-bottom: 6px;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--soft);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--soft);
+}
+.dot.ok {
+  background: var(--ok);
+}
+.dot.bad {
+  background: var(--hot);
+}
+.dot.busy {
+  background: var(--warn);
+}
+.probes {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr);
+  gap: 16px;
+  padding-bottom: 24px;
+}
+.card {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  background: var(--bg);
+}
+.card h2 {
+  font:
+    700 19px/1.2 'Red Hat Display',
+    sans-serif;
+  margin: 0 0 10px;
+  letter-spacing: -0.01em;
+}
+.card .sub {
+  font-size: 14px;
+  color: var(--soft);
+  margin: -4px 0 10px;
+}
+.sig {
+  display: grid;
+  grid-template-columns: 7em minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  border-top: 1px solid var(--line);
+}
+.sig:first-of-type {
+  border-top: 0;
+}
+.sig .nm {
+  font:
+    600 14px 'Red Hat Mono',
+    monospace;
+  overflow-wrap: anywhere;
+}
+.bits {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.bit {
+  width: 30px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    600 15px 'Red Hat Mono',
+    monospace;
+  cursor: pointer;
+  padding: 0;
+}
+.bit.one {
+  background: var(--hot);
+  border-color: var(--hot);
+  color: #fff;
+}
+.bit:disabled {
+  cursor: default;
+}
+.val {
+  font:
+    500 13px 'Red Hat Mono',
+    monospace;
+  color: var(--soft);
+  white-space: nowrap;
+}
+.simbtns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+  align-items: center;
+}
+.btn {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  font:
+    600 14px 'Red Hat Text',
+    sans-serif;
+  cursor: pointer;
+}
+.btn.pri {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+.wave {
+  margin-top: 12px;
+  overflow-x: auto;
+}
+.wave svg {
+  display: block;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(6.5em, 1fr));
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.stat {
+  background: var(--panel);
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.stat b {
+  display: block;
+  font:
+    800 26px/1.1 'Red Hat Display',
+    sans-serif;
+}
+.stat span {
+  font-size: 13px;
+  color: var(--soft);
+}
+.tally {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.tally td {
+  padding: 4px 0;
+  border-top: 1px solid var(--line);
+}
+.tally td:last-child {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.msgs {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.msg {
+  border-left: 4px solid var(--soft);
+  background: var(--panel);
+  border-radius: 0 8px 8px 0;
+  padding: 8px 10px;
+  font-size: 14px;
+  cursor: default;
+}
+.msg.err {
+  border-color: var(--hot);
+  background: var(--hotsoft);
+}
+.msg.warn {
+  border-color: var(--warn);
+}
+.msg.ok {
+  border-color: var(--ok);
+}
+.msg[data-line] {
+  cursor: pointer;
+}
+.msg .ln {
+  font:
+    600 12px 'Red Hat Mono',
+    monospace;
+  color: var(--soft);
+  display: block;
+}
+.msg .hint {
+  display: block;
+  color: var(--soft);
+  margin-top: 2px;
+}
+details {
+  margin-top: 10px;
+  font-size: 14px;
+}
+summary {
+  cursor: pointer;
+  color: var(--soft);
+}
+details pre {
+  max-height: 260px;
+  overflow: auto;
+  background: var(--code);
+  color: var(--codeink);
+  padding: 10px;
+  border-radius: 8px;
+  font:
+    12px/1.5 'Red Hat Mono',
+    monospace;
+  white-space: pre;
+}
+.tt {
+  max-height: 340px;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.tt table {
+  border-collapse: collapse;
+  font:
+    13px 'Red Hat Mono',
+    monospace;
+  width: 100%;
+}
+.tt th,
+.tt td {
+  padding: 4px 10px;
+  text-align: center;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+.tt th {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  font-weight: 600;
+}
+.tt td.o {
+  font-weight: 600;
+}
+.tt tr.cur td {
+  background: var(--hotsoft);
+}
+.tt tbody tr {
+  cursor: pointer;
+}
+.tt th.sep,
+.tt td.sep {
+  border-left: 2px solid var(--line);
+}
+.about {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding-block: 8px 40px;
+  border-top: 1px solid var(--line);
+}
+.about h2 {
+  font:
+    700 21px/1.2 'Red Hat Display',
+    sans-serif;
+  margin: 22px 0 8px;
+}
+.about ul {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 15px;
+}
+.about li {
+  margin: 3px 0;
+}
+.about code,
+.card code {
+  font:
+    500 13.5px 'Red Hat Mono',
+    monospace;
+  background: var(--panel);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+.flow {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.flow span {
+  background: var(--panel);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+.flow i {
+  color: var(--hot);
+  font-style: normal;
+  font-weight: 700;
+}
+@media (max-width: 1000px) {
+  .probes {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .probes .card:first-child {
+    grid-column: 1/-1;
+  }
+  .about {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .bench {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+  .bench .pane:first-child {
+    height: 340px;
+  }
+  .bench .pane:last-child {
+    height: 440px;
+  }
+  .probes,
+  .about {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .engine {
+    align-items: flex-start;
+  }
+  .go {
+    margin-left: 0;
+  }
+}
+[dir='rtl'] .bench,
+[dir='rtl'] .stage,
+[dir='rtl'] .wave,
+[dir='rtl'] .tt,
+[dir='rtl'] .bits,
+[dir='rtl'] .zoom,
+[dir='rtl'] .flow {
+  direction: ltr;
+}
+[dir='rtl'] .go {
+  margin-left: 0;
+  margin-right: auto;
+}
+[dir='rtl'] .about ul {
+  padding-left: 0;
+  padding-right: 18px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar i {
+    transition: none;
+  }
+}

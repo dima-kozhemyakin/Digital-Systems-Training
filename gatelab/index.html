@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+  </head>
+  <body>
+    <title>Gate Lab</title>
+    <meta name="claude:viewport-fit-sides" content="cover" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Mono:wght@400;600&family=Red+Hat+Text:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/gatelab.css" />
+
+    <header class="gut">
+      <div>
+        <h1>Gate Lab</h1>
+        <p>
+          Write SystemVerilog, get the logic gates. Synthesis runs inside your browser, nothing is
+          sent to a server.
+        </p>
+      </div>
+      <div class="engine">
+        <div class="seg" role="group" aria-label="Synthesis engine">
+          <button id="engYosys" aria-pressed="false" disabled>Yosys</button>
+          <button id="engLite" aria-pressed="true">Light</button>
+        </div>
+        <div id="engNote">Loading Yosys (WebAssembly)…</div>
+        <div class="bar" id="engBar"><i></i></div>
+      </div>
+    </header>
+
+    <div class="tools gut">
+      <label
+        >Example
+        <select id="ex">
+          <option value="">Empty (write your own)</option>
+        </select></label
+      >
+      <div class="seg" role="group" aria-label="View">
+        <button id="vGates" aria-pressed="true">Gates</button>
+        <button id="vRtl" aria-pressed="false">Blocks</button>
+      </div>
+      <label
+        >Gate set
+        <select id="gs">
+          <option value="std">AND, OR, NOT, XOR, MUX</option>
+          <option value="aon">AND, OR, NOT only</option>
+          <option value="nand">NAND + NOT only</option>
+        </select></label
+      >
+      <label><input type="checkbox" id="auto" checked /> Auto</label>
+      <button class="go" id="run">Synthesize <kbd>Ctrl+Enter</kbd></button>
+    </div>
+
+    <main class="bench gut">
+      <section class="pane">
+        <div class="panehead"><b>design.sv</b><span class="chip" id="cursor">line 1</span></div>
+        <div class="ed">
+          <div class="lines" id="lines"></div>
+          <div class="edwrap">
+            <pre id="hl" aria-hidden="true"></pre>
+            <textarea
+              id="code"
+              spellcheck="false"
+              autocapitalize="off"
+              autocomplete="off"
+              wrap="off"
+              aria-label="SystemVerilog source"
+              placeholder="Write your SystemVerilog module here…"
+            ></textarea>
+          </div>
+        </div>
+      </section>
+      <section class="pane">
+        <div class="panehead">
+          <b id="schTitle">Schematic</b
+          ><span class="chip"
+            ><span class="dot" id="stDot"></span><span id="stText">Ready</span></span
+          >
+        </div>
+        <div class="stage" id="stage">
+          <div class="canvas" id="canvas"></div>
+          <div class="empty" id="empty" hidden>
+            <div>
+              <b>Nothing here yet</b
+              ><span>Write a module in the editor, or choose an example from the menu above.</span>
+            </div>
+          </div>
+          <div class="overlay" id="overlay" hidden></div>
+          <div class="staleNote" id="staleNote" hidden></div>
+          <div class="zoom">
+            <span class="zhint" id="zhint">Click the schematic to move and zoom</span
+            ><button id="zIn" aria-label="Zoom in">+</button
+            ><button id="zOut" aria-label="Zoom out">−</button
+            ><button
+              id="zFit"
+              aria-label="Fit to view"
+              style="font-size: 13px; width: auto; padding: 0 10px"
+            >
+              Fit
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section class="hist gut" id="histWrap" hidden>
+      <div class="card">
+        <div class="hh">
+          <h2>Change history</h2>
+          <p class="sub">
+            Every working version is saved here as you type. Click one to go back to it.
+          </p>
+          <button class="btn" id="histClr">Clear history</button>
+        </div>
+        <div class="hlist" id="hlist"></div>
+      </div>
+    </section>
+
+    <section class="probes gut">
+      <div class="card">
+        <h2>Try it</h2>
+        <p class="sub" id="simSub">
+          Flip the inputs. Wires carrying a 1 turn magenta on the schematic.
+        </p>
+        <div id="simIn"></div>
+        <div id="simOut"></div>
+        <div class="simbtns" id="simBtns" hidden>
+          <button class="btn pri" id="tick">Clock tick ↑</button
+          ><button class="btn" id="clr">Clear history</button
+          ><span class="val" id="cyc">cycle 0</span>
+        </div>
+        <div class="wave" id="wave"></div>
+      </div>
+      <div class="card">
+        <h2>Circuit</h2>
+        <div class="stats" id="stats"></div>
+        <table class="tally" id="tally"></table>
+      </div>
+      <div class="card">
+        <h2>Messages</h2>
+        <div class="msgs" id="msgs"></div>
+        <details id="logBox">
+          <summary>Full synthesis log</summary>
+          <pre id="log"></pre>
+        </details>
+      </div>
+    </section>
+
+    <section class="gut" id="ttWrap" style="padding-bottom: 28px" hidden>
+      <div class="card">
+        <h2>Truth table</h2>
+        <p class="sub">Computed from the gates above. Click a row to load it into the inputs.</p>
+        <div class="tt" id="tt"></div>
+      </div>
+    </section>
+
+    <section class="about gut">
+      <div>
+        <h2>How it works</h2>
+        <div class="flow">
+          <span>your code</span><i>→</i><span>Yosys: parse, proc, techmap</span><i>→</i
+          ><span>ABC: map to gate set</span><i>→</i><span>netlistsvg + ELK: draw</span>
+        </div>
+        <p style="font-size: 15px">
+          Yosys is the open-source synthesis tool used in real FPGA flows, compiled to WebAssembly
+          (YoWASP). <b>Gates</b> view flattens the design and maps it to single-bit gates and
+          flip-flops. <b>Blocks</b> view stops earlier and shows adders, comparators, multiplexers
+          and registers, with sub-modules as boxes. If WebAssembly can't load, the
+          <b>Light</b> engine (a small built-in synthesizer) takes over.
+        </p>
+      </div>
+      <div>
+        <h2>Works well</h2>
+        <ul>
+          <li><code>module</code> with ANSI ports, <code>logic</code>, vectors, parameters</li>
+          <li>
+            <code>assign</code>, <code>always_comb</code>, <code>always_ff</code> with sync or async
+            reset
+          </li>
+          <li>
+            <code>if</code>/<code>else</code>, <code>case</code>, <code>casez</code>,
+            <code>unique</code>/<code>priority</code>
+          </li>
+          <li>
+            <code>typedef enum</code> state machines, <code>localparam</code>,
+            <code>for</code> loops
+          </li>
+          <li>Module instances (flattened in Gates view), arithmetic and comparisons</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Not supported</h2>
+        <ul>
+          <li>
+            Testbench code: <code>initial</code>, delays <code>#10</code>, <code>$display</code>,
+            classes, randomization (ignored or rejected; this is synthesis, not simulation)
+          </li>
+          <li>
+            <code>interface</code>/<code>modport</code>, concurrent assertions, <code>bind</code>,
+            most of <code>package</code> imports
+          </li>
+          <li>
+            Latches from incomplete <code>always_comb</code> are reported as errors on purpose
+          </li>
+          <li>
+            Light engine only: no <code>generate</code>, functions, structs, memories,
+            <code>*</code> or <code>/</code> between two signals
+          </li>
+          <li>Simulator: one clock; negative-edge flip-flops tick on the same button</li>
+        </ul>
+      </div>
+    </section>
+
+    <script src="vendor/elk.bundled.js"></script>
+    <script src="vendor/netlistsvg.bundle.js"></script>
+    <script src="js/lite.js"></script>
+    <script src="js/gatelab.js"></script>
+    <script src="js/i18n-gatelab.js"></script>
+  </body>
+</html>
