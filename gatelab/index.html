@@ -52,6 +52,7 @@
         </select></label
       >
       <label><input type="checkbox" id="auto" checked /> Auto</label>
+      <a class="btn jump" href="#drawWrap">Draw gates ↓</a>
       <button class="go" id="run">Synthesize <kbd>Ctrl+Enter</kbd></button>
     </div>
 
@@ -106,6 +107,86 @@
         </div>
       </section>
     </main>
+
+    <section class="drawsec gut" id="drawWrap">
+      <div class="card">
+        <div class="hh">
+          <h2>Draw gates, get Verilog</h2>
+          <p class="sub">
+            The other direction: place gates, wire them up, and the SystemVerilog is written for
+            you.
+          </p>
+        </div>
+        <div class="pal" role="group" aria-label="Add a part">
+          <button class="btn" data-add="IN">+ Input</button
+          ><button class="btn" data-add="CLK">+ Clock</button
+          ><button class="btn" data-add="OUT">+ Output</button><span class="palsep"></span
+          ><button class="btn" data-add="AND">AND</button
+          ><button class="btn" data-add="OR">OR</button
+          ><button class="btn" data-add="NOT">NOT</button
+          ><button class="btn" data-add="XOR">XOR</button
+          ><button class="btn" data-add="NAND">NAND</button
+          ><button class="btn" data-add="NOR">NOR</button
+          ><button class="btn" data-add="MUX">MUX</button
+          ><button class="btn" data-add="DFF">D flip-flop</button>
+        </div>
+        <div class="dbench">
+          <div class="pane">
+            <div class="panehead">
+              <b>Drawing</b>
+              <span class="dsel"
+                ><label id="dNameWrap" hidden
+                  >Name <input id="dName" spellcheck="false" autocomplete="off" /></label
+                ><button class="btn" id="dDel" disabled>Delete</button></span
+              >
+            </div>
+            <div class="dstage" id="dStage">
+              <svg id="dSvg" width="1200" height="700" aria-label="Circuit drawing"></svg>
+              <div class="empty" id="dEmpty" hidden>
+                <div>
+                  <b>Empty drawing</b
+                  ><span>Add inputs, gates and outputs with the buttons above.</span>
+                </div>
+              </div>
+            </div>
+            <div class="dfoot">
+              <label
+                >Start from
+                <select id="dEx">
+                  <option value="">Empty drawing</option>
+                  <option value="half">Half adder</option>
+                  <option value="mux">2:1 multiplexer from gates</option>
+                  <option value="toggle">Toggle flip-flop</option>
+                </select></label
+              >
+              <button class="btn pri" id="dTick" hidden>Clock tick ↑</button>
+              <button class="btn" id="dClear">Clear</button>
+            </div>
+          </div>
+          <div class="pane">
+            <div class="panehead">
+              <b>Generated SystemVerilog</b><span class="chip" id="dWarn">No warnings</span>
+            </div>
+            <div class="dmod">
+              <label
+                >Module name
+                <input id="dMod" value="my_circuit" spellcheck="false" autocomplete="off"
+              /></label>
+            </div>
+            <pre class="dcode" id="dCode"></pre>
+            <div class="dact">
+              <button class="btn" id="dCopy">Copy</button>
+              <button class="go" id="dSend">Synthesize this code ↑</button>
+            </div>
+          </div>
+        </div>
+        <p class="sub dhint">
+          Drag from one pin to another to draw a wire, or tap one pin and then the other. Drag a
+          part to move it. Click the 0/1 on an input to flip it: wires carrying a 1 turn magenta.
+          Select a part or wire and press Delete to remove it.
+        </p>
+      </div>
+    </section>
 
     <section class="hist gut" id="histWrap" hidden>
       <div class="card">
@@ -219,6 +300,7 @@
     <script src="vendor/netlistsvg.bundle.js"></script>
     <script src="js/lite.js"></script>
     <script src="js/gatelab.js"></script>
+    <script src="js/draw.js"></script>
     <script src="js/i18n-gatelab.js"></script>
   </body>
 </html>

@@ -1,6 +1,6 @@
 # Digital Systems Training
 
-An interactive Single-Cycle RISC-V lab for course 044252 (Digital Systems & Computer Structure), with **Gate Lab**, a SystemVerilog-to-logic-gates playground that runs in the browser.
+An interactive Single-Cycle RISC-V lab for course 044252 (Digital Systems & Computer Structure), with **Gate Lab**, a SystemVerilog-to-logic-gates playground that runs in the browser. It also works the other way: draw gates and flip-flops on a canvas and get clean SystemVerilog back.
 
 ## Running it
 
@@ -28,6 +28,7 @@ gatelab/
   index.html               Gate Lab page (loaded in an iframe)
   css/gatelab.css          Gate Lab styles
   js/gatelab.js            Editor, synthesis, schematic, simulator, truth table, change history
+  js/draw.js               Draw gates, get Verilog: schematic editor that writes SystemVerilog
   js/lite.js               Light engine: a small SystemVerilog synthesizer written in JavaScript
   js/i18n-gatelab.js       Hebrew translation for Gate Lab
   vendor/                  Third-party libraries (elkjs 0.3.0, netlistsvg 1.0.2), unmodified

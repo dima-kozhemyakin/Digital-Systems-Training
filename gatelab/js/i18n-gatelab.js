@@ -24,7 +24,8 @@
         });
         return o;
       }
-      var t = s.trim();
+      var t0 = s.trim(),
+        t = t0.replace(/\s+/g, ' ');
       if (!t) return s;
       var r = D[t];
       if (r === undefined) {
@@ -39,7 +40,7 @@
           }
         }
       }
-      return r === undefined ? s : s.replace(t, r);
+      return r === undefined ? s : s.replace(t0, r);
     }
     function skip(n) {
       var e = n.nodeType === 1 ? n : n.parentElement;
@@ -200,6 +201,33 @@
     '4-bit counter': 'מונה 4 ביט',
     'FSM: detect 101': 'FSM: זיהוי 101',
     'Mistake: latch': 'טעות: latch',
+    'Draw gates ↓': 'ציור שערים ↓',
+    'Draw gates, get Verilog': 'צייר שערים, קבל Verilog',
+    'The other direction: place gates, wire them up, and the SystemVerilog is written for you.':
+      'הכיוון ההפוך: הנח שערים, חבר אותם בחוטים, וקוד ה-SystemVerilog נכתב בשבילך.',
+    '+ Input': '+ כניסה',
+    '+ Clock': '+ שעון',
+    '+ Output': '+ יציאה',
+    Drawing: 'ציור',
+    Name: 'שם',
+    Delete: 'מחק',
+    'Empty drawing': 'ציור ריק',
+    'Add inputs, gates and outputs with the buttons above.':
+      'הוסף כניסות, שערים ויציאות בעזרת הכפתורים למעלה.',
+    'Start from': 'התחל מ',
+    'Half adder': 'חצי מחבר',
+    '2:1 multiplexer from gates': 'מרבב 2:1 משערים',
+    'Toggle flip-flop': 'דלגלג T (היפוך)',
+    Clear: 'נקה',
+    'Generated SystemVerilog': 'SystemVerilog שנוצר',
+    'No warnings': 'אין אזהרות',
+    '1 warning, see the comments': 'אזהרה אחת, ראה בהערות',
+    'Module name': 'שם המודול',
+    Copy: 'העתק',
+    Copied: 'הועתק',
+    'Synthesize this code ↑': 'סנתז את הקוד הזה ↑',
+    'Drag from one pin to another to draw a wire, or tap one pin and then the other. Drag a part to move it. Click the 0/1 on an input to flip it: wires carrying a 1 turn magenta. Select a part or wire and press Delete to remove it.':
+      'גרור מפין לפין כדי למתוח חוט, או הקש על פין אחד ואז על השני. גרור רכיב כדי להזיז אותו. לחץ על ה-0/1 של כניסה כדי להפוך אותו: חוטים שנושאים 1 נצבעים בוורוד. בחר רכיב או חוט ולחץ Delete כדי למחוק.',
   };
   const GL_RX = [
     [
@@ -213,6 +241,7 @@
     ['^Loading Yosys \\(WebAssembly\\)…(.*)$', 'טוען את Yosys (WebAssembly)…$1'],
     ['^Yosys (\\S*) ready$', 'Yosys $1 מוכן'],
     ['^cycle (\\d+)$', 'מחזור $1'],
+    ['^(\\d+) warnings, see the comments$', '$1 אזהרות, ראה בהערות'],
     ['^line (\\d+)$', 'שורה $1'],
     ['^Light engine · (\\d+) ms$', 'מנוע Light · $1 ms'],
     ["^Synthesized '(.+)' with no warnings\\.$", "'$1' סונתז בלי אזהרות."],
