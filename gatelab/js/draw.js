@@ -928,8 +928,44 @@
   }
   let last = '',
     dirty = false;
-  function changed(fromExample) {
+  /* ---------- undo / redo: every change saves a snapshot of the drawing ---------- */
+  let hist = [],
+    hi = -1,
+    typing = 0; // typing a name joins one undo step instead of one per letter
+  const stateStr = () => JSON.stringify({ parts, wires, nextId, mod: $('dMod').value });
+  function remember() {
+    const st = stateStr();
+    if (st === hist[hi]) return;
+    const join = typing && Date.now() - typing < 1500 && hi > 0;
+    hist = hist.slice(0, join ? hi : hi + 1);
+    hist.push(st);
+    if (hist.length > 200) hist.shift();
+    hi = hist.length - 1;
+  }
+  function restore(i) {
+    if (i < 0 || i >= hist.length) return;
+    hi = i;
+    const st = JSON.parse(hist[i]);
+    parts = st.parts;
+    wires = st.wires;
+    nextId = st.nextId;
+    $('dMod').value = st.mod;
+    sel = pending = null;
+    typing = 0;
+    $('dEx').value = '';
+    changed(false, true);
+  }
+  const undo = () => restore(hi - 1);
+  const redo = () => restore(hi + 1);
+  function undoButtons() {
+    $('dUndo').disabled = hi <= 0;
+    $('dRedo').disabled = hi >= hist.length - 1;
+  }
+
+  function changed(fromExample, fromUndo) {
     dirty = fromExample !== true;
+    if (fromUndo !== true) remember();
+    undoButtons();
     evaluate();
     render();
     const { code, warn } = generate();
@@ -1112,6 +1148,12 @@
   document.addEventListener('keydown', (e) => {
     const tag = (e.target.tagName || '').toLowerCase();
     if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (mode === 'draw' && (e.ctrlKey || e.metaKey) && /^[zy]$/i.test(e.key)) {
+      e.preventDefault();
+      if (e.key.toLowerCase() === 'y' || e.shiftKey) redo();
+      else undo();
+      return;
+    }
     if ((e.key === 'Delete' || e.key === 'Backspace') && sel) {
       e.preventDefault();
       del();
@@ -1160,8 +1202,14 @@
     if (!p) return;
     p.name = $('dName').value.replace(/\s/g, '_');
     changed();
+    typing = Date.now();
   });
-  $('dMod').addEventListener('input', changed);
+  $('dMod').addEventListener('input', () => {
+    changed();
+    typing = Date.now();
+  });
+  $('dUndo').onclick = undo;
+  $('dRedo').onclick = redo;
   $('dCopy').onclick = () => {
     const done = () => {
       $('dCopy').textContent = 'Copied';

@@ -215,6 +215,10 @@
     Drawing: 'ציור',
     Name: 'שם',
     Delete: 'מחק',
+    '↶ Undo': '↶ בטל',
+    '↷ Redo': '↷ בצע שוב',
+    'Undo (Ctrl+Z)': 'ביטול (Ctrl+Z)',
+    'Redo (Ctrl+Shift+Z)': 'ביצוע חוזר (Ctrl+Shift+Z)',
     'Empty drawing': 'ציור ריק',
     'Add inputs, gates and outputs with the buttons above.':
       'הוסף כניסות, שערים ויציאות בעזרת הכפתורים למעלה.',

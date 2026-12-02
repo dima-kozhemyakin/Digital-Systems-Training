@@ -987,8 +987,10 @@ body.mode-draw header .engine {
 }
 .dsel {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
-  gap: 8px;
+  gap: 6px 8px;
 }
 .dsel label,
 .dmod label,
