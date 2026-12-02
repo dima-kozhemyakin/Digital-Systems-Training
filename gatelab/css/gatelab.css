@@ -1155,6 +1155,10 @@ body.mode-draw header .engine {
   border-top: 1px solid var(--line);
   background: var(--panel);
 }
+.dfoot.dtop {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
 .dfoot #dClear {
   margin-left: auto;
 }

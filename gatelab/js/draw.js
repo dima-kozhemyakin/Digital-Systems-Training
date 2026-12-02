@@ -477,6 +477,7 @@
     },
   };
   function loadExample(key) {
+    curEx = EXAMPLES[key] ? key : '';
     parts = [];
     wires = [];
     nextId = 1;
@@ -931,7 +932,9 @@
   let hist = [],
     hi = -1,
     typing = 0; // typing a name joins one undo step instead of one per letter
-  const stateStr = () => JSON.stringify({ parts, wires, nextId, mod: $('dMod').value });
+  // the menu remembers which example the drawing started from, so undo keeps its name
+  let curEx = '';
+  const stateStr = () => JSON.stringify({ parts, wires, nextId, mod: $('dMod').value, ex: curEx });
   function remember() {
     const st = stateStr();
     if (st === hist[hi]) return;
@@ -951,7 +954,8 @@
     $('dMod').value = st.mod;
     sel = pending = null;
     typing = 0;
-    $('dEx').value = '';
+    curEx = st.ex || '';
+    $('dEx').value = curEx;
     changed(false, true);
   }
   const undo = () => restore(hi - 1);
