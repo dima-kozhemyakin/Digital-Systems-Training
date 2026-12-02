@@ -29,6 +29,7 @@ gatelab/
   css/gatelab.css          Gate Lab styles
   js/gatelab.js            Editor, synthesis, schematic, simulator, truth table, change history
   js/draw.js               Draw gates, get Verilog: schematic editor that writes SystemVerilog
+  js/frame-size.js         Makes the Gate Lab frame as tall as its page, so only the main page scrolls
   js/lite.js               Light engine: a small SystemVerilog synthesizer written in JavaScript
   js/i18n-gatelab.js       Hebrew translation for Gate Lab
   vendor/                  Third-party libraries (elkjs 0.3.0, netlistsvg 1.0.2), unmodified

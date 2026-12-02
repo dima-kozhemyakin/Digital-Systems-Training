@@ -205,7 +205,7 @@ select {
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   gap: 16px;
   padding-block: 16px;
-  height: clamp(480px, calc(100svh - 200px), 860px);
+  height: clamp(480px, calc(var(--vh, 100svh) - 200px), 860px);
 }
 .pane {
   border: 1px solid var(--line);
@@ -983,7 +983,7 @@ body.mode-draw header .engine {
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   gap: 16px;
-  height: clamp(440px, 70svh, 640px);
+  height: clamp(440px, calc(var(--vh, 100svh) * 0.7), 640px);
 }
 .dsel {
   display: flex;
@@ -1217,4 +1217,10 @@ body.mode-draw header .engine {
 [dir='rtl'] .dact .go {
   margin-left: auto;
   margin-right: 0;
+}
+
+/* inside the main site: no scroll bar of its own, the main page scrolls instead */
+html.embedded,
+html.embedded body {
+  overflow: hidden;
 }

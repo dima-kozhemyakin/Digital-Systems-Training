@@ -926,8 +926,7 @@
       })
       .join('\n');
   }
-  let last = '',
-    dirty = false;
+  let last = '';
   /* ---------- undo / redo: every change saves a snapshot of the drawing ---------- */
   let hist = [],
     hi = -1,
@@ -962,8 +961,7 @@
     $('dRedo').disabled = hi >= hist.length - 1;
   }
 
-  function changed(fromExample, fromUndo) {
-    dirty = fromExample !== true;
+  function changed(_example, fromUndo) {
     if (fromUndo !== true) remember();
     undoButtons();
     evaluate();
@@ -977,15 +975,6 @@
         : `${warn.length} warnings, see the comments`
       : 'No warnings';
     $('dWarn').classList.toggle('warn', warn.length > 0);
-    save();
-  }
-  function save() {
-    try {
-      localStorage.setItem(
-        'gatelab.draw',
-        JSON.stringify({ parts, wires, nextId, mod: $('dMod').value, dirty }),
-      );
-    } catch (e) {}
   }
 
   /* ---------- pointer input (mouse, pen and touch) ---------- */
@@ -1229,7 +1218,7 @@
   }
   $('mSwap').onclick = () => {
     setMode(mode === 'draw' ? 'code' : 'draw');
-    window.scrollTo({ top: 0 });
+    window.gatelabScrollTop();
   };
   let mode0 = 'code';
   try {
@@ -1245,27 +1234,13 @@
     code.value = last;
     code.dispatchEvent(new Event('input'));
     $('run').click();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.gatelabScrollTop();
   };
 
-  /* ---------- start ---------- */
-  let restored = false;
+  /* ---------- start: always with an empty drawing ---------- */
   try {
-    const s = JSON.parse(localStorage.getItem('gatelab.draw') || 'null');
-    // bring back your own unfinished drawing; otherwise start with an empty canvas
-    if (s && s.dirty && Array.isArray(s.parts) && s.parts.length) {
-      parts = s.parts;
-      wires = s.wires || [];
-      nextId = s.nextId || 1;
-      $('dMod').value = s.mod || 'my_circuit';
-      restored = true;
-    }
+    localStorage.removeItem('gatelab.draw');
   } catch (e) {}
-  if (restored) {
-    changed();
-    fit();
-  } else {
-    $('dEx').value = '';
-    loadExample('');
-  }
+  $('dEx').value = '';
+  loadExample('');
 }
