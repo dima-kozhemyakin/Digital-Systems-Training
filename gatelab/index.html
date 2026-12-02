@@ -149,12 +149,24 @@
               >
             </div>
             <div class="dstage" id="dStage">
-              <svg id="dSvg" width="1200" height="700" aria-label="Circuit drawing"></svg>
+              <svg id="dSvg" aria-label="Circuit drawing"></svg>
               <div class="empty" id="dEmpty" hidden>
                 <div>
                   <b>Empty drawing</b
                   ><span>Add inputs, gates and outputs with the buttons above.</span>
                 </div>
+              </div>
+              <div class="zoom">
+                <span class="zhint">Drag empty space to move · Ctrl + wheel or pinch to zoom</span
+                ><button id="dzIn" aria-label="Zoom in">+</button
+                ><button id="dzOut" aria-label="Zoom out">−</button
+                ><button
+                  id="dzFit"
+                  aria-label="Fit to view"
+                  style="font-size: 13px; width: auto; padding: 0 10px"
+                >
+                  Fit
+                </button>
               </div>
             </div>
             <div class="dfoot">
@@ -163,8 +175,18 @@
                 <select id="dEx">
                   <option value="">Empty drawing</option>
                   <option value="half">Half adder</option>
+                  <option value="full">Full adder</option>
+                  <option value="add2">2-bit ripple-carry adder</option>
                   <option value="mux">2:1 multiplexer from gates</option>
+                  <option value="mux4">4:1 multiplexer from 2:1 muxes</option>
+                  <option value="dec">2-to-4 decoder</option>
+                  <option value="maj">Majority of 3</option>
+                  <option value="nandxor">XOR from NAND gates only</option>
+                  <option value="reg">D flip-flop register</option>
                   <option value="toggle">Toggle flip-flop</option>
+                  <option value="cnt">2-bit counter</option>
+                  <option value="det11">FSM: detect two 1s in a row</option>
+                  <option value="sr">Mistake: loop without a flip-flop (SR latch)</option>
                 </select></label
               >
               <button class="btn pri" id="dTick" hidden>Clock tick ↑</button>

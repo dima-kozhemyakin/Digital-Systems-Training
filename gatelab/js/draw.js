@@ -84,7 +84,7 @@
       out: [60, 15],
     },
   };
-  const ioWidth = (p) => Math.max(70, 40 + 8.5 * (p.name || '').length);
+  const ioWidth = (p) => Math.max(70, (p.t === 'IN' ? 56 : 40) + 8.5 * (p.name || '').length);
   function geom(p) {
     const T = TYPES[p.t];
     if (p.t === 'IN') {
@@ -111,8 +111,62 @@
 
   const svg = $('dSvg');
   const stage = $('dStage');
+  const root = document.createElementNS(NS, 'g');
+  svg.appendChild(root);
+
+  /* ---------- zoom and move, like the schematic in Code → Gates ---------- */
+  const view = { x: 0, y: 0, k: 1, user: false };
+  function applyView() {
+    root.setAttribute('transform', `translate(${view.x} ${view.y}) scale(${view.k})`);
+    stage.style.backgroundSize = `${20 * view.k}px ${20 * view.k}px`;
+    stage.style.backgroundPosition = `${view.x}px ${view.y}px`;
+  }
+  function fit() {
+    const W = stage.clientWidth,
+      H = stage.clientHeight;
+    if (!W || !H) return;
+    if (!parts.length) {
+      view.x = view.y = 0;
+      view.k = 1;
+    } else {
+      let x0 = Infinity,
+        y0 = Infinity,
+        x1 = -Infinity,
+        y1 = -Infinity;
+      parts.forEach((p) => {
+        const g = geom(p);
+        x0 = Math.min(x0, p.x - 10);
+        y0 = Math.min(y0, p.y - 10);
+        x1 = Math.max(x1, p.x + g.w + 10);
+        y1 = Math.max(y1, p.y + g.h + 30); // room for wires that run underneath
+      });
+      const pad = 30;
+      const k = Math.max(
+        0.2,
+        Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad - 40) / (y1 - y0), 1.6),
+      );
+      view.k = k;
+      view.x = (W - (x0 + x1) * k) / 2;
+      view.y = (H - 40 - (y0 + y1) * k) / 2; // keep clear of the zoom buttons
+    }
+    applyView();
+  }
+  function zoomAt(f, cx, cy) {
+    const k = Math.min(4, Math.max(0.2, view.k * f));
+    f = k / view.k;
+    view.x = cx - (cx - view.x) * f;
+    view.y = cy - (cy - view.y) * f;
+    view.k = k;
+    view.user = true;
+    applyView();
+  }
+  const rel = (e) => {
+    const r = stage.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  };
 
   /* ---------- examples ---------- */
+  // each part: [type, x, y, name]; each wire: [from part, to part, input pin] (parts count from 1)
   const EXAMPLES = {
     half: {
       mod: 'half_adder',
@@ -131,6 +185,73 @@
         [2, 4, 1],
         [3, 5, 0],
         [4, 6, 0],
+      ],
+    },
+    full: {
+      mod: 'full_adder',
+      parts: [
+        ['IN', 40, 40, 'a'],
+        ['IN', 40, 120, 'b'],
+        ['IN', 40, 220, 'cin'],
+        ['XOR', 200, 50],
+        ['XOR', 360, 110],
+        ['AND', 200, 160],
+        ['AND', 360, 200],
+        ['OR', 500, 180],
+        ['OUT', 520, 115, 'sum'],
+        ['OUT', 640, 190, 'cout'],
+      ],
+      wires: [
+        [1, 4, 0],
+        [2, 4, 1],
+        [4, 5, 0],
+        [3, 5, 1],
+        [1, 6, 0],
+        [2, 6, 1],
+        [4, 7, 0],
+        [3, 7, 1],
+        [6, 8, 0],
+        [7, 8, 1],
+        [5, 9, 0],
+        [8, 10, 0],
+      ],
+    },
+    add2: {
+      mod: 'adder_2bit',
+      parts: [
+        ['IN', 40, 40, 'a0'],
+        ['IN', 40, 110, 'b0'],
+        ['IN', 40, 220, 'a1'],
+        ['IN', 40, 290, 'b1'],
+        ['XOR', 220, 40],
+        ['AND', 220, 120],
+        ['XOR', 220, 230],
+        ['XOR', 400, 240],
+        ['AND', 220, 310],
+        ['AND', 400, 320],
+        ['OR', 540, 300],
+        ['OUT', 560, 50, 's0'],
+        ['OUT', 560, 250, 's1'],
+        ['OUT', 680, 310, 'cout'],
+      ],
+      wires: [
+        [1, 5, 0],
+        [2, 5, 1],
+        [1, 6, 0],
+        [2, 6, 1],
+        [3, 7, 0],
+        [4, 7, 1],
+        [7, 8, 0],
+        [6, 8, 1],
+        [3, 9, 0],
+        [4, 9, 1],
+        [7, 10, 0],
+        [6, 10, 1],
+        [9, 11, 0],
+        [10, 11, 1],
+        [5, 12, 0],
+        [8, 13, 0],
+        [11, 14, 0],
       ],
     },
     mux: {
@@ -156,6 +277,130 @@
         [7, 8, 0],
       ],
     },
+    mux4: {
+      mod: 'mux4',
+      parts: [
+        ['IN', 40, 40, 'd0'],
+        ['IN', 40, 110, 'd1'],
+        ['IN', 40, 200, 'd2'],
+        ['IN', 40, 270, 'd3'],
+        ['IN', 40, 350, 's0'],
+        ['IN', 40, 420, 's1'],
+        ['MUX', 240, 40],
+        ['MUX', 240, 200],
+        ['MUX', 420, 110],
+        ['OUT', 540, 130, 'y'],
+      ],
+      wires: [
+        [1, 7, 0],
+        [2, 7, 1],
+        [5, 7, 2],
+        [3, 8, 0],
+        [4, 8, 1],
+        [5, 8, 2],
+        [7, 9, 0],
+        [8, 9, 1],
+        [6, 9, 2],
+        [9, 10, 0],
+      ],
+    },
+    dec: {
+      mod: 'decoder_2to4',
+      parts: [
+        ['IN', 40, 60, 'a1'],
+        ['IN', 40, 240, 'a0'],
+        ['NOT', 160, 120],
+        ['NOT', 160, 300],
+        ['AND', 320, 40],
+        ['AND', 320, 130],
+        ['AND', 320, 220],
+        ['AND', 320, 310],
+        ['OUT', 460, 50, 'y0'],
+        ['OUT', 460, 140, 'y1'],
+        ['OUT', 460, 230, 'y2'],
+        ['OUT', 460, 320, 'y3'],
+      ],
+      wires: [
+        [1, 3, 0],
+        [2, 4, 0],
+        [3, 5, 0],
+        [4, 5, 1],
+        [3, 6, 0],
+        [2, 6, 1],
+        [1, 7, 0],
+        [4, 7, 1],
+        [1, 8, 0],
+        [2, 8, 1],
+        [5, 9, 0],
+        [6, 10, 0],
+        [7, 11, 0],
+        [8, 12, 0],
+      ],
+    },
+    maj: {
+      mod: 'majority3',
+      parts: [
+        ['IN', 40, 40, 'a'],
+        ['IN', 40, 140, 'b'],
+        ['IN', 40, 240, 'c'],
+        ['AND', 220, 40],
+        ['AND', 220, 140],
+        ['AND', 220, 240],
+        ['OR', 360, 80],
+        ['OR', 480, 150],
+        ['OUT', 600, 160, 'y'],
+      ],
+      wires: [
+        [1, 4, 0],
+        [2, 4, 1],
+        [2, 5, 0],
+        [3, 5, 1],
+        [1, 6, 0],
+        [3, 6, 1],
+        [4, 7, 0],
+        [5, 7, 1],
+        [7, 8, 0],
+        [6, 8, 1],
+        [8, 9, 0],
+      ],
+    },
+    nandxor: {
+      mod: 'xor_from_nand',
+      parts: [
+        ['IN', 40, 50, 'a'],
+        ['IN', 40, 170, 'b'],
+        ['NAND', 180, 100],
+        ['NAND', 320, 40],
+        ['NAND', 320, 160],
+        ['NAND', 460, 100],
+        ['OUT', 600, 110, 'y'],
+      ],
+      wires: [
+        [1, 3, 0],
+        [2, 3, 1],
+        [1, 4, 0],
+        [3, 4, 1],
+        [3, 5, 0],
+        [2, 5, 1],
+        [4, 6, 0],
+        [5, 6, 1],
+        [6, 7, 0],
+      ],
+    },
+    reg: {
+      mod: 'd_register',
+      parts: [
+        ['IN', 40, 40, 'd'],
+        ['IN', 40, 110, 'clk'],
+        ['DFF', 220, 30],
+        ['OUT', 360, 30, 'q'],
+      ],
+      wires: [
+        [1, 3, 0],
+        [2, 3, 1],
+        [3, 4, 0],
+      ],
+    },
     toggle: {
       mod: 'toggle',
       parts: [
@@ -171,6 +416,65 @@
         [2, 4, 0],
       ],
     },
+    cnt: {
+      mod: 'counter_2bit',
+      parts: [
+        ['IN', 160, 330, 'clk'],
+        ['DFF', 320, 40],
+        ['NOT', 180, 120],
+        ['DFF', 320, 200],
+        ['XOR', 180, 200],
+        ['OUT', 480, 40, 'q0'],
+        ['OUT', 480, 200, 'q1'],
+      ],
+      wires: [
+        [3, 2, 0],
+        [1, 2, 1],
+        [2, 3, 0],
+        [4, 5, 0],
+        [2, 5, 1],
+        [5, 4, 0],
+        [1, 4, 1],
+        [2, 6, 0],
+        [4, 7, 0],
+      ],
+    },
+    det11: {
+      mod: 'detect_11',
+      parts: [
+        ['IN', 40, 40, 'x'],
+        ['IN', 40, 140, 'clk'],
+        ['DFF', 220, 60],
+        ['AND', 380, 40],
+        ['OUT', 520, 50, 'y'],
+      ],
+      wires: [
+        [1, 3, 0],
+        [2, 3, 1],
+        [1, 4, 0],
+        [3, 4, 1],
+        [4, 5, 0],
+      ],
+    },
+    sr: {
+      mod: 'sr_latch',
+      parts: [
+        ['IN', 40, 40, 's'],
+        ['IN', 40, 200, 'r'],
+        ['NOR', 240, 40],
+        ['NOR', 240, 190],
+        ['OUT', 400, 50, 'q'],
+        ['OUT', 400, 200, 'qn'],
+      ],
+      wires: [
+        [2, 3, 0],
+        [4, 3, 1],
+        [1, 4, 0],
+        [3, 4, 1],
+        [3, 5, 0],
+        [4, 6, 0],
+      ],
+    },
   };
   function loadExample(key) {
     parts = [];
@@ -183,7 +487,9 @@
       E.wires.forEach(([from, to, pin]) => wires.push({ id: nextId++, from, to, pin }));
       $('dMod').value = E.mod;
     } else $('dMod').value = 'my_circuit';
-    changed();
+    changed(true);
+    view.user = false;
+    fit();
   }
 
   /* ---------- naming ---------- */
@@ -215,10 +521,12 @@
     const kind = t === 'CLK' ? 'IN' : t;
     // place it in the visible part of the canvas, a little lower each time
     const n = parts.length;
-    const x = snap(
-      stage.scrollLeft + (kind === 'IN' ? 40 : kind === 'OUT' ? 520 : 200 + (n % 4) * 30),
-    );
-    const y = snap(stage.scrollTop + 40 + ((n * 50) % 360));
+    const W = stage.clientWidth || 600,
+      H = stage.clientHeight || 400;
+    const sx = kind === 'IN' ? 30 : kind === 'OUT' ? W - 130 : W / 2 - 30 + (n % 4) * 20;
+    const sy = 30 + ((n * 50) % Math.max(100, H - 140));
+    const x = snap((sx - view.x) / view.k);
+    const y = snap((sy - view.y) / view.k);
     const p = { id: nextId++, t: kind, x, y, v: 0, q: 0 };
     if (kind === 'IN' || kind === 'OUT') p.name = freshName(t);
     parts.push(p);
@@ -379,8 +687,8 @@
     return `M${x1} ${y1}H${x1 + 15}V${low}H${x2 - 15}V${y2}H${x2}`;
   }
   function render() {
-    svg.textContent = '';
-    const gw = el('g', {}, svg);
+    root.textContent = '';
+    const gw = el('g', {}, root);
     wires.forEach((w) => {
       const a = byId(w.from),
         b = byId(w.to);
@@ -409,7 +717,7 @@
           transform: `translate(${p.x} ${p.y})`,
           'data-part': p.id,
         },
-        svg,
+        root,
       );
       el('rect', { class: 'halo', x: -6, y: -6, width: G.w + 12, height: G.h + 12, rx: 6 }, g);
       body(p, g);
@@ -618,8 +926,10 @@
       })
       .join('\n');
   }
-  let last = '';
-  function changed() {
+  let last = '',
+    dirty = false;
+  function changed(fromExample) {
+    dirty = fromExample !== true;
     evaluate();
     render();
     const { code, warn } = generate();
@@ -637,7 +947,7 @@
     try {
       localStorage.setItem(
         'gatelab.draw',
-        JSON.stringify({ parts, wires, nextId, mod: $('dMod').value }),
+        JSON.stringify({ parts, wires, nextId, mod: $('dMod').value, dirty }),
       );
     } catch (e) {}
   }
@@ -647,22 +957,34 @@
     const pt = svg.createSVGPoint();
     pt.x = e.clientX;
     pt.y = e.clientY;
-    return pt.matrixTransform(svg.getScreenCTM().inverse());
+    return pt.matrixTransform(root.getScreenCTM().inverse());
   }
   const pinOf = (t) => {
     const g = t && t.closest && t.closest('.pin');
     return g ? { id: +g.dataset.pid, pin: +g.dataset.pin } : null;
   };
-  // stop the page from scrolling when a finger starts on a part or a pin
-  svg.addEventListener(
-    'touchstart',
-    (e) => {
-      if (e.target.closest('.part')) e.preventDefault();
-    },
-    { passive: false },
-  );
+  // fingers on the canvas: one finger draws or moves, two fingers pinch to zoom
+  const touches = new Map();
+  let pinch = null;
+  const pinchInfo = () => {
+    const [a, b] = [...touches.values()];
+    return {
+      d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) || 1,
+      mid: { clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 },
+    };
+  };
   svg.addEventListener('pointerdown', (e) => {
     if (e.button > 0) return;
+    if (e.pointerType === 'touch') {
+      touches.set(e.pointerId, e);
+      if (touches.size === 2) {
+        const t = svg.querySelector('.tmpwire');
+        if (t) t.remove();
+        drag = null;
+        pinch = pinchInfo();
+        return;
+      }
+    }
     const t = e.target;
     const at = toSvg(e);
     const pin = pinOf(t);
@@ -702,15 +1024,39 @@
       render();
       return;
     }
-    sel = null;
-    render();
+    // empty space: drag to move the whole drawing, a click clears the selection
+    drag = { mode: 'pan', sx: e.clientX, sy: e.clientY, vx: view.x, vy: view.y, moved: false };
   });
   window.addEventListener('pointermove', (e) => {
+    if (touches.has(e.pointerId)) touches.set(e.pointerId, e);
+    if (pinch && touches.size === 2) {
+      const now = pinchInfo();
+      const [cx, cy] = rel(now.mid);
+      const [px, py] = rel(pinch.mid);
+      view.x += cx - px;
+      view.y += cy - py;
+      zoomAt(now.d / pinch.d, cx, cy);
+      pinch = now;
+      return;
+    }
     if (!drag) return;
+    if (drag.mode === 'pan') {
+      const dx = e.clientX - drag.sx,
+        dy = e.clientY - drag.sy;
+      if (Math.hypot(dx, dy) > 3) drag.moved = true;
+      if (drag.moved) {
+        view.x = drag.vx + dx;
+        view.y = drag.vy + dy;
+        view.user = true;
+        applyView();
+        stage.classList.add('panning');
+      }
+      return;
+    }
     const at = toSvg(e);
     if (drag.mode === 'move') {
-      const x = Math.max(0, snap(at.x - drag.dx)),
-        y = Math.max(0, snap(at.y - drag.dy));
+      const x = snap(at.x - drag.dx),
+        y = snap(at.y - drag.dy);
       if (x !== drag.p.x || y !== drag.p.y) {
         drag.p.x = x;
         drag.p.y = y;
@@ -720,16 +1066,33 @@
     } else {
       if (Math.hypot(at.x - drag.sx, at.y - drag.sy) > 4) drag.moved = true;
       let tmp = svg.querySelector('.tmpwire');
-      if (!tmp) tmp = el('path', { class: 'tmpwire' }, svg);
+      if (!tmp) tmp = el('path', { class: 'tmpwire' }, root);
       const p = byId(drag.from.id);
       const [x1, y1] = pinXY(p, drag.from.pin);
       tmp.setAttribute('d', `M${x1} ${y1}L${at.x} ${at.y}`);
     }
   });
+  const lift = (e) => {
+    touches.delete(e.pointerId);
+    if (touches.size < 2) pinch = null;
+  };
+  window.addEventListener('pointercancel', (e) => {
+    lift(e);
+    drag = null;
+  });
   window.addEventListener('pointerup', (e) => {
+    lift(e);
     if (!drag) return;
     const d = drag;
     drag = null;
+    if (d.mode === 'pan') {
+      stage.classList.remove('panning');
+      if (!d.moved) {
+        sel = pending = null;
+        render();
+      }
+      return;
+    }
     if (d.mode === 'move') {
       if (d.moved) changed();
       return;
@@ -758,6 +1121,28 @@
       render();
     }
   });
+
+  // Ctrl + wheel (or a trackpad pinch) zooms; a plain wheel still scrolls the page
+  stage.addEventListener(
+    'wheel',
+    (e) => {
+      if (!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      const [cx, cy] = rel(e);
+      zoomAt(Math.exp(-e.deltaY * (e.deltaMode ? 0.05 : 0.01)), cx, cy);
+    },
+    { passive: false },
+  );
+  $('dzIn').onclick = () => zoomAt(1.25, stage.clientWidth / 2, stage.clientHeight / 2);
+  $('dzOut').onclick = () => zoomAt(0.8, stage.clientWidth / 2, stage.clientHeight / 2);
+  $('dzFit').onclick = () => {
+    view.user = false;
+    fit();
+  };
+  // refit when the window changes size or when switching to Gates → Code makes the canvas visible
+  new ResizeObserver(() => {
+    if (!view.user) fit();
+  }).observe(stage);
 
   /* ---------- buttons ---------- */
   document
@@ -819,7 +1204,8 @@
   let restored = false;
   try {
     const s = JSON.parse(localStorage.getItem('gatelab.draw') || 'null');
-    if (s && Array.isArray(s.parts) && s.parts.length) {
+    // bring back your own unfinished drawing; otherwise start with an empty canvas
+    if (s && s.dirty && Array.isArray(s.parts) && s.parts.length) {
       parts = s.parts;
       wires = s.wires || [];
       nextId = s.nextId || 1;
@@ -827,9 +1213,11 @@
       restored = true;
     }
   } catch (e) {}
-  if (restored) changed();
-  else {
-    $('dEx').value = 'half';
-    loadExample('half');
+  if (restored) {
+    changed();
+    fit();
+  } else {
+    $('dEx').value = '';
+    loadExample('');
   }
 }
