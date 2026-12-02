@@ -899,13 +899,45 @@ details pre {
 }
 
 /* ---------- Draw gates, get Verilog ---------- */
-.jump {
-  display: inline-flex;
+.modebar {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  text-decoration: none;
+  gap: 8px 14px;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.seg.mode button {
+  font-weight: 700;
+  font-size: 15px;
+  min-height: 40px;
+  padding: 0 16px;
+}
+.seg.mode button[aria-pressed='true'] {
+  background: var(--hot);
+  border-color: var(--hot);
+  color: #fff;
+}
+.modehint {
+  font-size: 14px;
+  color: var(--soft);
+}
+body.mode-code #drawWrap,
+body.mode-code #hintDraw,
+body.mode-draw #hintCode,
+body.mode-draw .tools,
+body.mode-draw .bench,
+body.mode-draw #histWrap,
+body.mode-draw .probes,
+body.mode-draw #ttWrap,
+body.mode-draw .about {
+  display: none !important;
 }
 .drawsec {
-  padding-bottom: 16px;
+  padding-top: 16px;
+  padding-bottom: 28px;
 }
 .drawsec .card {
   display: flex;

@@ -784,14 +784,33 @@
     };
     if (navigator.clipboard) navigator.clipboard.writeText(last).then(done, () => {});
   };
+  /* ---------- switch between "Code → Gates" and "Gates → Code" ---------- */
+  function setMode(m) {
+    document.body.classList.toggle('mode-draw', m === 'draw');
+    document.body.classList.toggle('mode-code', m !== 'draw');
+    $('mCode').setAttribute('aria-pressed', m !== 'draw');
+    $('mDraw').setAttribute('aria-pressed', m === 'draw');
+    try {
+      localStorage.setItem('gatelab.mode', m);
+    } catch (e) {}
+  }
+  $('mCode').onclick = () => setMode('code');
+  $('mDraw').onclick = () => setMode('draw');
+  let mode0 = 'code';
+  try {
+    mode0 = localStorage.getItem('gatelab.mode') || 'code';
+  } catch (e) {}
+  setMode(mode0);
+
   $('dSend').onclick = () => {
-    // hand the code to the editor at the top; its own Synthesize turns it back into gates
+    // switch to Code → Gates and hand the code to the editor; its Synthesize turns it back into gates
+    setMode('code');
     const code = $('code');
     $('ex').value = '';
     code.value = last;
     code.dispatchEvent(new Event('input'));
     $('run').click();
-    document.querySelector('.bench').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   /* ---------- start ---------- */

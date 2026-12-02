@@ -32,6 +32,15 @@
       </div>
     </header>
 
+    <nav class="modebar gut">
+      <div class="seg mode" role="group" aria-label="Direction">
+        <button id="mCode" aria-pressed="true">Code → Gates</button
+        ><button id="mDraw" aria-pressed="false">Gates → Code</button>
+      </div>
+      <span class="modehint" id="hintCode">Write SystemVerilog, see the gates.</span
+      ><span class="modehint" id="hintDraw">Draw gates, get the SystemVerilog.</span>
+    </nav>
+
     <div class="tools gut">
       <label
         >Example
@@ -52,7 +61,6 @@
         </select></label
       >
       <label><input type="checkbox" id="auto" checked /> Auto</label>
-      <a class="btn jump" href="#drawWrap">Draw gates ↓</a>
       <button class="go" id="run">Synthesize <kbd>Ctrl+Enter</kbd></button>
     </div>
 

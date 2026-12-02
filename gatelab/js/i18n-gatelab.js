@@ -201,7 +201,10 @@
     '4-bit counter': 'מונה 4 ביט',
     'FSM: detect 101': 'FSM: זיהוי 101',
     'Mistake: latch': 'טעות: latch',
-    'Draw gates ↓': 'ציור שערים ↓',
+    'Code → Gates': 'מקוד לשערים',
+    'Gates → Code': 'משערים לקוד',
+    'Write SystemVerilog, see the gates.': 'כתוב SystemVerilog, ראה את השערים.',
+    'Draw gates, get the SystemVerilog.': 'צייר שערים, קבל את ה-SystemVerilog.',
     'Draw gates, get Verilog': 'צייר שערים, קבל Verilog',
     'The other direction: place gates, wire them up, and the SystemVerilog is written for you.':
       'הכיוון ההפוך: הנח שערים, חבר אותם בחוטים, וקוד ה-SystemVerilog נכתב בשבילך.',
