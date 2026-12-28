@@ -1,11 +1,21 @@
 # Digital Systems Training
 
-An interactive Single-Cycle RISC-V lab for course 044252 (Digital Systems & Computer Structure), with **Gate Lab**, a SystemVerilog-to-logic-gates playground that runs in the browser. It also works the other way: draw gates and flip-flops on a canvas and get clean SystemVerilog back.
+**[Live demo](https://dima-kozhemyakin.github.io/Digital-Systems-Training/)**
+
+An interactive Single-Cycle RISC-V lab for studying Digital Systems and Computer Structure (Technion course 044252), built with AI coding tools.
+
+## Features
+
+- CPU block diagram with an explanation of every component
+- Instruction simulator that shows the active datapath, control signals and result
+- Practice mode with generated questions and theory mini-tests
+- **Gate Lab:** turns SystemVerilog into logic gates in the browser, and turns gates and flip-flops drawn on a canvas back into SystemVerilog
+- Interface in Russian, English and Hebrew
 
 ## Running it
 
 - **On your computer:** double-click `index.html`. In Gate Lab, Yosys loads from the jsDelivr CDN when you're online. Offline, the built-in Light engine is used.
-- **As a website:** turn on GitHub Pages (Settings → Pages → Branch: `main`). Yosys is then served from `gatelab/yosys/` in this repo.
+- **As a website:** served by GitHub Pages from `main`, with Yosys loaded from `gatelab/yosys/` in this repo.
 
 Languages: Русский / English / עברית (switch at the top right).
 
@@ -45,3 +55,7 @@ To reformat after editing (requires Node.js):
 ```
 npx prettier --write "**/*.{html,css,js}"
 ```
+
+## Third-party software
+
+Gate Lab includes [Yosys](https://github.com/YosysHQ/yosys) (ISC license) as built by [YoWASP](https://yowasp.org), [netlistsvg](https://github.com/nturley/netlistsvg) (MIT) and [elkjs](https://github.com/kieler/elkjs) (EPL-2.0).
